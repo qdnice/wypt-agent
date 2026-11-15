@@ -18,7 +18,7 @@ systemctl stop wypt-agent 2>/dev/null
 
 echo "⏳ 正在下载网鹰反虫 Agent 核心程序..."
 # 🌟 已更新为自定义域名下载地址
-curl -sSL -o /tmp/wa_new https://agent.wypt.net/agent-bin
+curl -sSL -o /tmp/wa_new https://agent.wypt.net/agent_bin
 if [ $? -ne 0 ]; then
     echo "❌ 下载失败，请检查网络或源站是否正常！"
     exit 1
