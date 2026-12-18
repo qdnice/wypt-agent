@@ -166,6 +166,7 @@ footer{border-top:1px solid rgba(148,163,184,.16);padding:28px 0 34px;margin-top
       <a href="#defense">自动防御</a>
       <a href="#features">核心功能</a>
       <a href="#audience">适合谁用</a>
+      <a href="#download">下载</a>
       <a href="#install">安装</a>
       <a href="#faq">常见问题</a>
     </div>
@@ -384,6 +385,59 @@ footer{border-top:1px solid rgba(148,163,184,.16);padding:28px 0 34px;margin-top
       <tr><td>新站上线</td><td class="old">手动装环境、建库、配伪静态、申请证书</td><td class="new">一键创建站点 + 数据库 + SSL，自动完成</td></tr>
       <tr><td>证书到期</td><td class="old">记日期、手动续签，忘了就全站告警</td><td class="new">自动续签，失败自动回滚</td></tr>
     </table>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">DOWNLOAD</div>
+      <h2>下载与系统支持</h2>
+      <p>网英Linux平台运行在 Linux 服务器上，当前提供 <b>Linux x86_64</b> 主程序与通用安装脚本。安装脚本会自动识别发行版并完成全部配置。</p>
+    </div>
+
+    <table class="compare" style="margin-bottom:18px">
+      <tr><th>系统平台</th><th>版本</th><th>安装方式</th></tr>
+      <tr><td>Ubuntu</td><td>20.04 / 22.04 / 24.04</td><td><a href="https://agent.wypt.net/install.sh" target="_blank">下载 install.sh</a> · 一行命令</td></tr>
+      <tr><td>Debian</td><td>11 / 12 / 13</td><td><a href="https://agent.wypt.net/install.sh" target="_blank">下载 install.sh</a> · 一行命令</td></tr>
+      <tr><td>Rocky Linux</td><td>8 / 9 / 10</td><td><a href="https://agent.wypt.net/install.sh" target="_blank">下载 install.sh</a> · 一行命令</td></tr>
+      <tr><td>AlmaLinux</td><td>8 / 9 / 10</td><td><a href="https://agent.wypt.net/install.sh" target="_blank">下载 install.sh</a> · 一行命令</td></tr>
+      <tr><td>CentOS Stream</td><td>8 / 9</td><td><a href="https://agent.wypt.net/install.sh" target="_blank">下载 install.sh</a> · 一行命令</td></tr>
+      <tr><td>其他 Linux x86_64</td><td>systemd 环境</td><td><a href="https://agent.wypt.net/install.sh" target="_blank">通用 install.sh</a></td></tr>
+    </table>
+
+    <div class="grid" style="margin-bottom:18px">
+      <div class="card">
+        <div class="ico">📥</div>
+        <h3>安装脚本 install.sh</h3>
+        <p>通用一键安装脚本，自动识别系统与包管理器，安装依赖、面板、systemd 服务与防火墙。</p>
+        <a class="btn ghost" style="margin-top:12px;padding:8px 14px;font-size:13px" href="https://agent.wypt.net/install.sh" target="_blank">下载 install.sh</a>
+      </div>
+      <div class="card">
+        <div class="ico">📦</div>
+        <h3>主程序 agent_bin.gz</h3>
+        <p>Linux x86_64 压缩版（约 5.7 MB），适合离线安装或网络不稳定时手动下载后解压。</p>
+        <a class="btn ghost" style="margin-top:12px;padding:8px 14px;font-size:13px" href="https://agent.wypt.net/agent_bin.gz" target="_blank">下载 .gz（5.7 MB）</a>
+      </div>
+      <div class="card">
+        <div class="ico">🧩</div>
+        <h3>主程序 agent_bin</h3>
+        <p>Linux x86_64 未压缩版（约 14.7 MB），下载后直接 chmod +x 即可运行。</p>
+        <a class="btn ghost" style="margin-top:12px;padding:8px 14px;font-size:13px" href="https://agent.wypt.net/agent_bin" target="_blank">下载二进制（14.7 MB）</a>
+      </div>
+    </div>
+
+    <div class="install" style="text-align:left;padding:22px 24px">
+      <h3 style="margin:0 0 10px;color:#fff;font-size:16px">离线安装（手动下载二进制）</h3>
+      <pre style="max-width:100%;margin:0">wget -O /tmp/wa_new.gz https://agent.wypt.net/agent_bin.gz
+gunzip -c /tmp/wa_new.gz &gt; /usr/local/bin/wa &amp;&amp; chmod +x /usr/local/bin/wa
+/usr/local/bin/wa --install</pre>
+      <p style="margin:12px 0 0;color:var(--muted);font-size:13px">离线安装后仍需执行一次安装脚本初始化 systemd 服务、随机端口与防火墙（脚本会自动复用已下载的二进制）。</p>
+    </div>
+
+    <p style="margin-top:16px;color:var(--muted);font-size:12.5px">
+      说明：暂不提供 Windows / macOS 服务端版本——网英平台管理的是 Linux 服务器；Windows 与 macOS 可直接用浏览器登录面板。当前仅提供 x86_64（amd64）二进制，arm64 版本暂无官方下载。
+    </p>
   </div>
 </section>
 

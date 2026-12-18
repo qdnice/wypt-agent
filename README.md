@@ -41,6 +41,25 @@ wget -O install.sh https://agent.wypt.net/install.sh && sudo bash install.sh
 
 支持系统：Ubuntu 20.04+ / Debian 11+ / Rocky 8+ / Alma 8+ / CentOS Stream 8+。
 
+## 下载
+
+当前提供 **Linux x86_64** 主程序与通用安装脚本（暂无 Windows / macOS 服务端版本，arm64 暂无官方下载）：
+
+| 文件 | 说明 | 链接 |
+|---|---|---|
+| `install.sh` | 一键安装脚本，自动识别 Ubuntu / Debian / Rocky / Alma / CentOS Stream | <https://agent.wypt.net/install.sh> |
+| `agent_bin.gz` | 主程序压缩版（约 5.7 MB，Linux x86_64） | <https://agent.wypt.net/agent_bin.gz> |
+| `agent_bin` | 主程序未压缩版（约 14.7 MB，Linux x86_64） | <https://agent.wypt.net/agent_bin> |
+| `version.json` | 当前版本信息 | <https://agent.wypt.net/version.json> |
+
+离线安装示例：
+
+```bash
+wget -O /tmp/wa_new.gz https://agent.wypt.net/agent_bin.gz
+gunzip -c /tmp/wa_new.gz > /usr/local/bin/wa && chmod +x /usr/local/bin/wa
+/usr/local/bin/wa --install
+```
+
 ## 核心功能
 
 | 模块 | 能力 |
