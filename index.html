@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>网英Linux平台 · 会自动防御攻击的服务器面板</title>
+<meta name="description" content="网英Linux平台：一行命令部署的 Linux 服务器运维面板。自动识别 CC、恶意采集、爆破与扫描，自动封禁 IP、联动 Cloudflare Under Attack，攻击停止后自动恢复。">
+<style>
+:root{
+  --bg:#070c16;--bg2:#0b1220;--panel:#0f172a;--card:#111c2e;--line:#22314a;
+  --text:#e5eefb;--muted:#94a3b8;--green:#22c55e;--green2:#16a34a;--red:#ef4444;--amber:#f59e0b;--blue:#3b82f6;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 700px at 15% 0%,#16233c,#0b1220 55%,#070c16 100%);
+  color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Microsoft YaHei",sans-serif;
+  line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(7,12,22,.78);border-bottom:1px solid rgba(148,163,184,.14)}
+.nav-in{max-width:1160px;margin:0 auto;padding:13px 22px;display:flex;align-items:center;gap:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:#fff;letter-spacing:.2px}
+.logo i{width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#22c55e,#15803d);color:#04170b;font-style:normal;font-size:18px}
+.logo b{color:var(--green)}
+.nav-links{display:flex;gap:16px;margin-left:auto;font-size:13.5px}
+.nav-links a{color:var(--muted)}
+.nav-links a:hover{color:var(--green);text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:11px;
+  font-weight:700;font-size:14px;border:1px solid transparent;cursor:pointer;transition:.18s}
+.btn.green{background:linear-gradient(145deg,#22c55e,#16a34a);color:#04170b;box-shadow:0 12px 26px rgba(22,163,74,.32)}
+.btn.green:hover{transform:translateY(-1px);text-decoration:none}
+.btn.ghost{border-color:var(--line);color:var(--text);background:rgba(15,23,42,.6)}
+.btn.ghost:hover{border-color:var(--green);text-decoration:none}
+.hero{padding:64px 0 34px;position:relative}
+.hero .wrap{display:grid;grid-template-columns:1.12fr .88fr;gap:34px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:#bbf7d0;background:rgba(34,197,94,.1);
+  border:1px solid rgba(34,197,94,.35);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+.tag .pulse{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.22;margin:0 0 16px;color:#fff;letter-spacing:-.5px}
+h1 span{color:var(--green)}
+.lead{font-size:15.5px;color:#b8c7da;margin:0 0 26px;max-width:640px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap}
+.hero-note{margin-top:16px;font-size:12.5px;color:var(--muted)}
+.command{margin-top:22px;background:#050a13;border:1px solid #1e3048;border-radius:13px;padding:13px 15px;display:flex;gap:10px;align-items:center;max-width:640px}
+.command code{flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#4ade80;overflow-wrap:anywhere}
+.copy{flex:0 0 auto;background:#132a4a;border:1px solid #25446f;color:#cfe4ff;border-radius:8px;padding:7px 11px;font-size:12.5px;cursor:pointer}
+.copy:hover{border-color:var(--green);color:#86efac}
+
+/* 防御状态卡 */
+.dash{background:linear-gradient(160deg,#0e1a2d,#0a1322);border:1px solid #1f3350;border-radius:18px;padding:18px;
+  box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.dash-head{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-bottom:12px}
+.dash-head b{color:#fff;font-size:14px}
+.live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#4ade80;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);border-radius:999px;padding:2px 9px}
+.live i{width:6px;height:6px;border-radius:50%;background:#22c55e;animation:pulse 1.8s infinite}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stat{background:#0b1526;border:1px solid #1d304b;border-radius:11px;padding:11px 12px}
+.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+.stat b{font-size:19px;color:#fff;letter-spacing:-.3px}
+.attack{background:#081120;border:1px solid #1d304b;border-radius:11px;padding:12px;font-size:12.5px}
+.attack-line{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px dashed rgba(148,163,184,.14)}
+.attack-line:last-child{border-bottom:0}
+.dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.dot.red{background:#ef4444;box-shadow:0 0 8px rgba(239,68,68,.7)}
+.dot.amber{background:#f59e0b}
+.dot.green{background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,.6)}
+.attack-line span{color:#b8c7da}
+.attack-line b{margin-left:auto;color:#e5eefb;font-weight:600;font-size:12px}
+.attack-line em{margin-left:auto;font-style:normal;color:#4ade80;font-size:12px}
+
+/* 通用 section */
+section{padding:54px 0}
+.sec-head{max-width:760px;margin-bottom:28px}
+.sec-head h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 8px;color:#fff}
+.sec-head p{margin:0;color:var(--muted);font-size:14.5px}
+.kicker{font-size:12px;letter-spacing:1.4px;color:#4ade80;font-weight:700;text-transform:uppercase;margin-bottom:8px}
+
+/* 自动防御流程 */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.flow-step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;position:relative}
+.flow-step .n{width:28px;height:28px;border-radius:8px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.35);
+  color:#4ade80;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.flow-step h4{margin:0 0 6px;font-size:14px;color:#fff}
+.flow-step p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.65}
+.flow-step:not(:last-child):after{content:"→";position:absolute;right:-12px;top:44%;color:#2f4a6b;font-size:14px}
+
+/* 能力卡 */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px 19px;transition:.18s}
+.card:hover{border-color:#2f5c44;transform:translateY(-2px)}
+.card .ico{font-size:22px;margin-bottom:9px}
+.card h3{margin:0 0 7px;font-size:15.5px;color:#fff}
+.card p{margin:0;font-size:13px;color:var(--muted);line-height:1.72}
+.card .hl{display:inline-block;margin-top:10px;font-size:11.5px;color:#86efac;background:rgba(34,197,94,.1);
+  border:1px solid rgba(34,197,94,.28);border-radius:999px;padding:2px 9px}
+
+/* 人群 */
+.audience{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.who{background:linear-gradient(165deg,#101d31,#0c1729);border:1px solid var(--line);border-radius:15px;padding:18px}
+.who h3{margin:0 0 7px;font-size:15px;color:#fff}
+.who p{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.who ul{margin:0;padding-left:18px;color:#b8c7da;font-size:12.5px;line-height:1.85}
+
+/* 对比表 */
+.compare{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border-radius:14px;overflow:hidden}
+.compare th,.compare td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}
+.compare th{background:#16233a;color:#cfe0f5;font-weight:600}
+.compare td:first-child{color:#fff}
+.compare .old{color:#fca5a5}
+.compare .new{color:#86efac;font-weight:600}
+.compare tr:last-child td{border-bottom:0}
+
+/* 功能区 */
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.feat{background:rgba(17,28,46,.75);border:1px solid var(--line);border-radius:11px;padding:12px 13px;font-size:13px;color:#c7d5e8}
+.feat b{display:block;color:#fff;font-size:13.5px;margin-bottom:3px}
+.feat span{font-size:12px;color:var(--muted)}
+
+/* 安装 */
+.install{background:linear-gradient(160deg,#0e1b2f,#0a1424);border:1px solid #24406a;border-radius:18px;padding:28px;text-align:center}
+.install h2{margin:0 0 8px;font-size:24px;color:#fff}
+.install p{margin:0 auto 18px;color:var(--muted);font-size:14px;max-width:640px}
+.install pre{max-width:760px;margin:0 auto;background:#050a13;border:1px solid #1e3048;border-radius:13px;padding:16px 18px;
+  color:#4ade80;font-family:ui-monospace,Consolas,monospace;font-size:14px;text-align:left;overflow-x:auto}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:900px;margin:22px auto 0;text-align:left}
+.step{background:#0b1526;border:1px solid #1d304b;border-radius:12px;padding:14px}
+.step b{display:block;color:#fff;font-size:13.5px;margin-bottom:4px}
+.step span{font-size:12.5px;color:var(--muted)}
+
+/* FAQ */
+.faq{display:grid;gap:10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px}
+summary{cursor:pointer;color:#e5eefb;font-size:14px;font-weight:600}
+details p{margin:8px 0 0;color:var(--muted);font-size:13px}
+
+footer{border-top:1px solid rgba(148,163,184,.16);padding:28px 0 34px;margin-top:20px}
+.foot{max-width:1160px;margin:0 auto;padding:0 22px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12.5px}
+.foot a{color:var(--muted);margin-left:14px}
+.foot a:hover{color:var(--green)}
+
+@media(max-width:980px){
+  .hero .wrap{grid-template-columns:1fr}
+  .flow{grid-template-columns:repeat(2,1fr)}
+  .flow-step:after{display:none}
+  .grid,.audience{grid-template-columns:1fr 1fr}
+  .feats{grid-template-columns:1fr 1fr}
+  .nav-links{display:none}
+}
+@media(max-width:620px){
+  .flow,.grid,.audience,.feats,.steps{grid-template-columns:1fr}
+  .stat-row{grid-template-columns:1fr 1fr}
+  section{padding:40px 0}
+  .compare{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a class="logo" href="#top"><i>护</i>网英<b>Linux</b>平台</a>
+    <div class="nav-links">
+      <a href="#defense">自动防御</a>
+      <a href="#features">核心功能</a>
+      <a href="#audience">适合谁用</a>
+      <a href="#install">安装</a>
+      <a href="#faq">常见问题</a>
+    </div>
+    <a class="btn green" href="#install">免费安装</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="tag"><span class="pulse"></span>CC / 采集 / 爆破 · 攻击来了不用起床</span>
+      <h1>会自动防御攻击的<br><span>Linux 服务器面板</span></h1>
+      <p class="lead">网英Linux平台不只是建站面板：它 7×24 小时盯着访问日志，识别恶意 IP、伪造 UA 与高频请求，<b>自动封禁、自动联动 Cloudflare 切换到防护模式</b>；攻击停止后自动恢复，把人工值守变成一条自动化流水线。</p>
+      <div class="hero-btns">
+        <a class="btn green" href="#install">一行命令安装</a>
+        <a class="btn ghost" href="#defense">看看它怎么自动防御</a>
+      </div>
+      <div class="command">
+        <code id="cmd">wget -O install.sh https://agent.wypt.net/install.sh &amp;&amp; sudo bash install.sh</code>
+        <button class="copy" onclick="copyCmd()" id="copyBtn">复制</button>
+      </div>
+      <div class="hero-note">支持 Ubuntu / Debian / Rocky / Alma / CentOS Stream · 安装完成即可用</div>
+    </div>
+
+    <div class="dash" aria-label="自动防御状态示意">
+      <div class="dash-head"><b>网英反虫 · 自动防御</b><span class="live"><i></i>实时守护中</span></div>
+      <div class="stat-row">
+        <div class="stat"><small>今日请求</small><b>1,284,932</b></div>
+        <div class="stat"><small>拦截恶意 IP</small><b style="color:#4ade80">3,217</b></div>
+        <div class="stat"><small>自动切换 CF</small><b style="color:#fbbf24">2 次</b></div>
+      </div>
+      <div class="attack">
+        <div class="attack-line"><span class="dot red"></span><span>检测到高频采集 · 单 IP 5 秒 812 次</span><em>自动封禁</em></div>
+        <div class="attack-line"><span class="dot amber"></span><span>CC 攻击特征 · 集中请求动态页</span><b>切换 Under Attack</b></div>
+        <div class="attack-line"><span class="dot red"></span><span>伪造 UA 爬虫 · 42 个来源</span><em>全部拦截</em></div>
+        <div class="attack-line"><span class="dot green"></span><span>攻击停止 20 秒</span><em>自动恢复原防护级别</em></div>
+        <div class="attack-line"><span class="dot green"></span><span>SSH 爆破尝试</span><em>自动封禁 24h</em></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="defense">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">AUTO DEFENSE</div>
+      <h2>攻击发生的那一刻，平台已经在处理</h2>
+      <p>从"发现"到"恢复"全流程自动执行，不需要你在凌晨三点登录服务器手动封 IP。</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step"><div class="n">1</div><h4>实时日志分析</h4><p>毫秒级解析 Nginx / Apache 访问日志，统计每 IP、每路径、每 UA 的请求频率。</p></div>
+      <div class="flow-step"><div class="n">2</div><h4>识别攻击特征</h4><p>识别 CC、高频采集、目录扫描、伪造 UA、登录爆破、异常网段与 ASN。</p></div>
+      <div class="flow-step"><div class="n">3</div><h4>自动处置</h4><p>写入本机防火墙封禁 IP，或对 Cloudflare 站点切换 Under Attack 模式。</p></div>
+      <div class="flow-step"><div class="n">4</div><h4>持续观察</h4><p>攻击期间持续拦截，按阈值升级处置，不误伤正常访客与搜索引擎。</p></div>
+      <div class="flow-step"><div class="n">5</div><h4>自动恢复</h4><p>攻击停止达到设定时间后自动解除封禁/恢复原防护级别，并记录全程日志。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">CORE FEATURES</div>
+      <h2>防御之外，建站与运维也全包</h2>
+      <p>一台面板覆盖网站、数据库、SSL、Docker 应用、计划任务与监控，装完就能上线。</p>
+    </div>
+
+    <div class="grid" style="margin-bottom:16px">
+      <div class="card">
+        <div class="ico">🛡️</div>
+        <h3>CC / 采集自动防御</h3>
+        <p>按请求频率、路径、UA、来源网段自动识别恶意流量，命中阈值立即封禁并持续观察，攻击停止自动解除。</p>
+        <span class="hl">7×24 自动执行</span>
+      </div>
+      <div class="card">
+        <div class="ico">☁️</div>
+        <h3>Cloudflare 自动联动</h3>
+        <p>检测到攻击时自动把对应域名切到 Under Attack，攻击结束自动恢复原安全级别；不在 CF 的站点自动改用本机防火墙。</p>
+        <span class="hl">CF 哨兵</span>
+      </div>
+      <div class="card">
+        <div class="ico">🚫</div>
+        <h3>SSH / 面板防爆破</h3>
+        <p>Fail2ban 规则、登录失败锁定、IP/地区/UA 限制、设备验证与动态口令，把暴力破解挡在门外。</p>
+        <span class="hl">多层登录防护</span>
+      </div>
+      <div class="card">
+        <div class="ico">🌐</div>
+        <h3>一键建站</h3>
+        <p>PHP / 静态 / 反向代理三种站点，自动生成 Nginx/Apache 配置与伪静态，几十秒完成上线。</p>
+        <span class="hl">自动 SSL</span>
+      </div>
+      <div class="card">
+        <div class="ico">🔐</div>
+        <h3>SSL 证书自动续签</h3>
+        <p>Let's Encrypt / ZeroSSL 自动申请与续期，续签失败自动回滚，不会把站点证书弄丢。</p>
+        <span class="hl">到期前自动处理</span>
+      </div>
+      <div class="card">
+        <div class="ico">🗄️</div>
+        <h3>数据库与 Redis</h3>
+        <p>MySQL / MariaDB / PostgreSQL / Redis（RHEL 10 为 Valkey），建库建用户、远程授权、备份还原一站式。</p>
+        <span class="hl">Docker 自动建库</span>
+      </div>
+      <div class="card">
+        <div class="ico">🐳</div>
+        <h3>Docker 应用中心</h3>
+        <p>220+ 应用一键安装，自动建库、注入连接信息、绑定域名、反向代理；安装后实例独立配置与卸载。</p>
+        <span class="hl">WordPress 即装即用</span>
+      </div>
+      <div class="card">
+        <div class="ico">📈</div>
+        <h3>监控与告警</h3>
+        <p>CPU / 内存 / 磁盘 / 网络 / 负载实时监控，告警支持微信、钉钉、飞书、企业微信、邮件、短信与 Webhook。</p>
+        <span class="hl">异常主动通知</span>
+      </div>
+      <div class="card">
+        <div class="ico">🔌</div>
+        <h3>开放 API 与控制端</h3>
+        <p>站点、数据库、服务、容器均有 API；多台服务器可接入 www.wypt.net 控制端统一查看与管理。</p>
+        <span class="hl">自动化运维</span>
+      </div>
+    </div>
+
+    <div class="feats">
+      <div class="feat"><b>文件管理</b><span>在线编辑 / 上传 / 解压</span></div>
+      <div class="feat"><b>计划任务</b><span>Shell / 备份 / URL / 日志清理</span></div>
+      <div class="feat"><b>防火墙 / WAF</b><span>端口规则 / IP 黑白名单</span></div>
+      <div class="feat"><b>Web 终端</b><span>多服务器 SSH 聚合</span></div>
+      <div class="feat"><b>伪静态</b><span>WordPress / Typecho / Discuz</span></div>
+      <div class="feat"><b>DNS / 域名</b><span>解析管理</span></div>
+      <div class="feat"><b>备份还原</b><span>站点 / 数据库定时备份</span></div>
+      <div class="feat"><b>SSH / 安全加固</b><span>端口 / 密钥 / 登录限制</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="audience">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">WHO IS IT FOR</div>
+      <h2>适合这些人用</h2>
+      <p>无论你是只有一台服务器的个人站长，还是管理上百台机器的服务商，都能获得"攻击自动处理"的确定性。</p>
+    </div>
+    <div class="audience">
+      <div class="who">
+        <h3>🧑‍💻 个人站长 / 独立开发者</h3>
+        <p>不懂安全也能防攻击。</p>
+        <ul>
+          <li>装完自动防 CC、防采集、防爆破</li>
+          <li>WordPress / Typecho / Discuz 一键上线</li>
+          <li>证书自动续期，不用记命令</li>
+        </ul>
+      </div>
+      <div class="who">
+        <h3>🏢 中小企业运维</h3>
+        <p>把重复的安全值守交给平台。</p>
+        <ul>
+          <li>攻击自动封禁 + 自动恢复，减少夜间告警</li>
+          <li>多站点、多数据库统一管理</li>
+          <li>告警推送到微信 / 钉钉 / 飞书</li>
+        </ul>
+      </div>
+      <div class="who">
+        <h3>🛒 电商 / 内容站</h3>
+        <p>活动、爆款内容的流量不被恶意请求拖垮。</p>
+        <ul>
+          <li>识别高频采集与刷接口</li>
+          <li>Cloudflare Under Attack 自动切换</li>
+          <li>日志可追溯，攻击证据留痕</li>
+        </ul>
+      </div>
+      <div class="who">
+        <h3>🧩 建站服务商 / 代理商</h3>
+        <p>批量交付客户站点，运维成本更低。</p>
+        <ul>
+          <li>控制端统一纳管多台服务器</li>
+          <li>随机安全入口 + 防护默认开启</li>
+          <li>开放 API 对接现有业务系统</li>
+        </ul>
+      </div>
+      <div class="who">
+        <h3>🏗️ 私有部署 / IDC 运维</h3>
+        <p>数据留在自己服务器，不依赖 SaaS 面板。</p>
+        <ul>
+          <li>一台面板管理站点、数据库、容器</li>
+          <li>RHEL / Debian 双系兼容</li>
+          <li>自动处理 SELinux 与防火墙</li>
+        </ul>
+      </div>
+      <div class="who">
+        <h3>🤖 开发者 / AI 应用部署</h3>
+        <p>Docker 一键起应用，自带反代与防护。</p>
+        <ul>
+          <li>220+ 应用镜像与编排模板</li>
+          <li>自动建库、注入环境变量</li>
+          <li>实例配置、端口修改、域名绑定一站完成</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">BEFORE / AFTER</div>
+      <h2>有它之后，攻击处置变成什么样</h2>
+    </div>
+    <table class="compare">
+      <tr><th>场景</th><th>传统做法</th><th>网英Linux平台</th></tr>
+      <tr><td>凌晨 CC 攻击</td><td class="old">收到告警 → 起床登录 → 查日志 → 手动封 IP</td><td class="new">自动识别、自动封禁、自动切换 CF，全程无需人工</td></tr>
+      <tr><td>恶意采集</td><td class="old">事后发现带宽/CPU 被打满，逐个排查来源</td><td class="new">按频率与 UA 自动拦截，攻击源持续封禁</td></tr>
+      <tr><td>攻击结束</td><td class="old">忘记解除封禁/恢复 CF 设置</td><td class="new">设定时间后自动恢复并留下处置记录</td></tr>
+      <tr><td>SSH / 面板爆破</td><td class="old">改端口、装 fail2ban、手工配规则</td><td class="new">默认防护：登录锁定、IP/地区限制、动态口令</td></tr>
+      <tr><td>新站上线</td><td class="old">手动装环境、建库、配伪静态、申请证书</td><td class="new">一键创建站点 + 数据库 + SSL，自动完成</td></tr>
+      <tr><td>证书到期</td><td class="old">记日期、手动续签，忘了就全站告警</td><td class="new">自动续签，失败自动回滚</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="install">
+      <h2>一行命令，开始自动防御</h2>
+      <p>支持 Ubuntu / Debian / Rocky / Alma / CentOS Stream，root 权限执行即可。安装脚本会自动配置防火墙、随机安全入口与面板账号。</p>
+      <pre id="cmd2">wget -O install.sh https://agent.wypt.net/install.sh &amp;&amp; sudo bash install.sh</pre>
+      <div style="margin-top:14px"><button class="copy" onclick="copyCmd(2)">复制命令</button></div>
+      <div class="steps">
+        <div class="step"><b>1. 执行命令</b><span>自动安装依赖、面板与 systemd 服务，放行面板端口</span></div>
+        <div class="step"><b>2. 登录面板</b><span>打开终端输出的随机端口与路径，修改初始密码</span></div>
+        <div class="step"><b>3. 建站上线</b><span>添加站点或安装 Docker 应用，防护默认开启</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">FAQ</div>
+      <h2>常见问题</h2>
+    </div>
+    <div class="faq">
+      <details open><summary>自动防御会误伤正常访客吗？</summary><p>不会简单地"一刀切"。平台按频率、路径、UA、来源网段综合判断，并支持白名单 IP 与可信 UA；攻击停止后会自动解除封禁。你可以在防火墙、WAF 页面查看每一次处置记录。</p></details>
+      <details><summary>没有用 Cloudflare 也能防吗？</summary><p>可以。不在 Cloudflare 的站点由本机防火墙自动封禁高频 IP；使用 Cloudflare 的站点则自动联动 Under Attack 模式，两种方式可同时生效。</p></details>
+      <details><summary>会不会影响服务器性能？</summary><p>日志分析在本地完成，资源占用低；数据库缓存、Docker 应用、PHP-FPM 均可限制内存与 CPU，避免单个服务拖垮整机。</p></details>
+      <details><summary>能管理多台服务器吗？</summary><p>可以。每台服务器安装独立面板后，可接入 www.wypt.net 控制端统一查看站点、防护与工单；也可通过开放 API 接入你自己的运维系统。</p></details>
+      <details><summary>数据存在哪里？</summary><p>站点、数据库、Docker 数据都在你自己的服务器上，不经过第三方；面板配置与日志也在本机，卸载前可自行备份。</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot">
+    <span>© 2026 网英Linux平台 · 让运维安全高效 · <a href="https://www.wypt.net" style="margin-left:0">www.wypt.net</a></span>
+    <span>
+      <a href="https://www.wypt.net/manual.html">使用手册</a>
+      <a href="https://www.wypt.net/linux-commands.html">Linux 基础命令</a>
+      <a href="https://www.wypt.net/api.html">API 接口文档</a>
+      <a href="https://www.wypt.net/open-source.html">开源协议</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+function copyCmd(which){
+  var el=document.getElementById(which===2?'cmd2':'cmd');
+  var txt=el?el.textContent.trim():'';
+  function done(){var b=document.getElementById('copyBtn');if(b){b.textContent='已复制';setTimeout(function(){b.textContent='复制';},1500);}}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback);}else{fallback();}
+  function fallback(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);done();}
+}
+</script>
+</body>
+</html>
